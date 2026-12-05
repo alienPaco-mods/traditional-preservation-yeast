@@ -256,6 +256,23 @@ function ShelfWindow:render()
     local holding = ShelfUI.holding(view)
     holding.drop = self.drop
     y = self:holds(y, { holding }, say("ShelfLore"))
+    for index, row in ipairs(view.rows) do
+        local id = view.allIds[index]
+        if id and not row.item then
+            -- Its hover: the jar as it would come off, the loot window's tooltip (TP Core's PieceList); its right
+            -- click: this jar only.
+            row.itemKey, row.popup = id, nil
+            row.item = function()
+                local jar = Y.jarById(Y.shelfOf(station), id)
+                return jar and Y.jarOutput(jar, getGameTime():getWorldAgeHours(), view.place)
+            end
+            row.menu = function(context)
+                local option = context:addOption(getText("ContextMenu_TraditionalPreservationCore_ListTakeOff"), playerObj,
+                    ShelfUI.take, station, { id })
+                option.iconTexture = row.icon
+            end
+        end
+    end
     if view.count > 0 then
         y = self:pieceListBlock(y, KEY .. "InfoJars", say("InfoJarsCount", tostring(view.count)), view.rows)
     end

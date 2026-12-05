@@ -1,5 +1,10 @@
 # Changelog: Traditional Preservation (Yeast)
 
+## 0.6.12
+- Shelf Info's list (TP Core's piece list, Core 0.1.94): hovering a jar shows the inventory's own tooltip of what it
+  would come off as, as in the loot window (user, session 89; mock `WIP/TPCore/art/piecelist_tooltip_mock.png`); a
+  right click on a jar gives **Take Off** for that jar only. Needs Core 0.1.94.
+
 ## 0.6.11
 - **Active Culture's, Hopped Culture's and Yeast Cakes' tooltip says how long they keep where they are** (TP Core's
   keeping lines; sandbox *Keeping in item tooltips*). Needs TP Core 0.1.57.
