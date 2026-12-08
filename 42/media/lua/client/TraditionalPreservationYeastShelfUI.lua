@@ -369,6 +369,8 @@ end)
 
 -- The shelf is not put down in front of a door (TP Core's Doors).
 UI.keepDoorsFree(Tiles.STATIONS)
+-- Hung on a wall above a cask or a crate, put down as built (TP Core's WallHung).
+UI.wallHung(Tiles.STATIONS)
 
 -- Active Culture catches up on its keeping, and its name with it, as it is carried and as containers are opened.
 PlaceKeepingUI.watch({ keep = TraditionalPreservationYeast.keepCulture }, TraditionalPreservationYeast.CULTURE_DAYS)

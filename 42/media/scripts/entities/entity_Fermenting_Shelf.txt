@@ -12,10 +12,11 @@ module TraditionalPreservationYeast
            on and taken off from the right-click menu and Shelf Info. */
         component SpriteConfig
         {
-            OnIsValid = TraditionalPreservationCore.doorFits,
+            /* Hung on a wall above what stands on the floor (a cask, a crate): TP Core's WallHung does the wall test
+               vanilla's needToBeAgainstWall did, without its refusal of other built objects on the square. */
+            OnIsValid = TraditionalPreservationCore.wallHungFits,
             health = 100,
             skillBaseHealth = 20,
-            needToBeAgainstWall = true,
             face S
             {
                 layer

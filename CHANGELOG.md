@@ -1,5 +1,10 @@
 # Changelog: Traditional Preservation (Yeast)
 
+## 0.6.13
+- **The Fermenting Shelf hangs above a cask, a vessel or a crate** (user, session 93): its entity takes TP Core's
+  `wallHungFits` in place of `needToBeAgainstWall`, and putting it down asks the same (`UI.wallHung`). It still needs
+  a wall and no other high wall object there. Needs Core 0.1.100.
+
 ## 0.6.12
 - Shelf Info's list (TP Core's piece list, Core 0.1.94): hovering a jar shows the inventory's own tooltip of what it
   would come off as, as in the loot window (user, session 89; mock `WIP/TPCore/art/piecelist_tooltip_mock.png`); a

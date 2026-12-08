@@ -31,7 +31,7 @@ Vanilla yeast is loot only: once the stores are picked clean, no more bread. Her
 
 | Step | You need | You get |
 |---|---|---|
-| Build a **Fermenting Shelf** | 2 planks, 4 nails; hammer kept. Carpentry 2. Against a wall | The shelf |
+| Build a **Fermenting Shelf** | 2 planks, 4 nails; hammer kept. Carpentry 2. Against a wall, above a cask or crate if you like | The shelf |
 | **Make Fermenting Culture** (Cooking) | An empty jar, 5 uses of flour, half a litre of water | 1 Fermenting Culture |
 | **Put Fermenting Culture on the Shelf** | Up to 5 jars | |
 | **Refresh Cultures** once a day | A use of flour and 0.1 L of water a jar | |

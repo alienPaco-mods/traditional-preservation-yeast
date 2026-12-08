@@ -1,4 +1,4 @@
-# Traditional Preservation (Yeast) — Build 42 prototype (v0.6.12)
+# Traditional Preservation (Yeast) — Build 42 prototype (v0.6.13)
 
 **Status: experimental.** Back up your save before enabling.
 
@@ -16,7 +16,7 @@ Enable **Traditional Preservation (Yeast)** for your existing save from
 
 ## How it works
 
-1. **Build a Fermenting Shelf** against a wall (Build menu, Furniture): 2 planks + 4 nails + any hammer (kept), Carpentry 2. Gives 10 Carpentry XP.
+1. **Build a Fermenting Shelf** against a wall (Build menu, Furniture): 2 planks + 4 nails + any hammer (kept), Carpentry 2. Gives 10 Carpentry XP. It hangs above whatever stands on the floor there, a cask, a vessel or a crate (TP Core's `WallHung`), but not where another shelf or wall object already hangs high on that wall.
 2. **Make Fermenting Culture** (Cooking): an empty jar + 5 uses of flour + half a litre of water from any container (bottle, pot, the tap's jar: it is kept) → 1 Fermenting Culture, in the empty jar. Any of vanilla's jars: a **Jar** (found or crafted), a **Ceramic Jar** or a **Glazed Ceramic Jar**. Gives 3 Cooking XP. Two quicker starts (below): **with Fruit** and **with Potato Water**. Right-click a container holding a litre or more: each culture row opens **One** and **All (n)**, n as many as its water and the jars and flour in reach allow, any mix of jar types (the crafting window's MAX counts only the jar type in its slot, vanilla's way).
 3. Right-click the shelf, *Put Fermenting Culture on the Shelf* (One or All), or drag cultures onto the jars in the **Fermenting Shelf Info** window. It holds 5 jars, each on its own clock.
 4. **Refresh Cultures** about once a day: a use of flour and 0.1 L of water a jar, all the shelf's at once (below).
