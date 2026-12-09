@@ -34,7 +34,7 @@ Vanilla yeast is loot only: once the stores are picked clean, no more bread. Her
 | Build a **Fermenting Shelf** | 2 planks, 4 nails; hammer kept. Carpentry 2. Against a wall, above a cask or crate if you like | The shelf |
 | **Make Fermenting Culture** (Cooking) | An empty jar, 5 uses of flour, half a litre of water | 1 Fermenting Culture |
 | **Put Fermenting Culture on the Shelf** | Up to 5 jars | |
-| **Refresh Cultures** once a day | A use of flour and 0.1 L of water a jar | |
+| **Refresh Hungry** once a day | A use of flour and 0.1 L of water a jar | |
 | Wait 5 days, in warm weather | | **Take Done**: an **Active Culture** a jar |
 | **Shape Yeast Cakes** (Cooking) | An Active Culture, 3 uses of Cornmeal or Flour | Wet **Yeast Cakes**, and the jar back |
 | **Spread Drying Cloth**, **Lay Yeast Cakes on the Cloth** | A Sheet and 2 Stones; moving air | **Dried Yeast Cakes** in about 7 days |
@@ -75,7 +75,7 @@ The **Fermenting Shelf Info** window has a row for each jar with its time left a
 **To start a culture**
 1. **Make Fermenting Culture** (Cooking): an empty Jar, Ceramic Jar or Glazed Ceramic Jar, 5 uses of flour and half a litre of water from any container.
 2. **Put Fermenting Culture on the Shelf**, or drag it onto the jars in the shelf's Info window.
-3. **Refresh Cultures** about once a day: a use of flour and 0.1 L of carried water a jar, every jar on the shelf at once.
+3. **Refresh Hungry** about once a day: a use of flour and 0.1 L of carried water a jar, every hungry jar on the shelf at once. To feed one jar only, hungry or not, right-click it in the shelf window's list: **Refresh**.
 4. **Take Done**: an **Active Culture (Fresh)**, in the jar it went on in.
 
 | Start | What goes in besides the jar and 5 flour | At its best | Refreshes |
@@ -210,7 +210,7 @@ A lit fire within 2 tiles on the same floor holds a shut room at 28 C while its 
 | Problem | Why |
 |---|---|
 | Can't put a culture on | The shelf holds five jars. Only Fermenting and Fed Cultures go on |
-| A jar stopped | It is hungry: **Refresh Cultures**. Or it reads *waiting: too cold* |
+| A jar stopped | It is hungry: **Refresh Hungry**. Or it reads *waiting: too cold* |
 | A jar went hungry overnight | It froze 6 hours in all. Refresh it |
 | Steep Hops or Mash Potato in Water is greyed out | It takes a full Cooking Pot, not a saucepan: 1.5 L of clean water and nothing else |
 | Cakes won't dry | Still air in a shut room: open a window. Or it is too cold to dry |

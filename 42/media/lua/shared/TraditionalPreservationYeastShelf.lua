@@ -4,8 +4,9 @@
 -- TraditionalPreservationYeast.lua, whose Y it adds to.
 -- A jar's work is a FluidAgeing age on the culture's ledger: hours at full speed at the shelf's place (frozen it
 -- waits). A Fermenting Culture wants feeding: HUNGRY_HOURS of work after it was made or last refreshed it stops
--- (hungry), and OFF_HOURS after it has gone off and is only good for pouring out. Refresh Cultures feeds every one
--- on the shelf at once (a use of flour and REFRESH_WATER_L of water a jar). What it was started with sets how long it
+-- (hungry), and OFF_HOURS after it has gone off and is only good for pouring out. Refresh Hungry feeds every hungry
+-- one on the shelf at once, a list row's Refresh one jar, hungry or not (a use of flour and REFRESH_WATER_L of water
+-- a jar). What it was started with sets how long it
 -- takes (STARTS: plain flour and water, fruit, potato water). A Fed Culture rises in RAISE_HOURS and wants no refresh.
 -- Done, a jar keeps by place as Active Culture does (CULTURE_KEEPER, from the moment it was done) and goes Spent on
 -- the shelf as off it. Frost (Y.FROST): a Fermenting Culture frozen through goes hungry, on the shelf or off it; a done
@@ -220,7 +221,7 @@ function Y.takeJar(record, id)
     end
 end
 
--- The jars Refresh Cultures feeds: Fermenting Cultures neither done nor gone off.
+-- The jars a refresh can feed: Fermenting Cultures neither done nor gone off.
 function Y.refreshable(record)
     local jars = {}
     for _, jar in ipairs(record.jars) do
@@ -229,7 +230,7 @@ function Y.refreshable(record)
     return jars
 end
 
--- Feeds every refreshable jar now (the record brought up to now first). Returns how many.
+-- Feeds every refreshable jar now, hungry or not (the console and tools/season_report.lua) (the record brought up to now first). Returns how many.
 function Y.refreshJars(record)
     local jars = Y.refreshable(record)
     for _, jar in ipairs(jars) do jar.fedAt = jar.work.age end
@@ -352,9 +353,26 @@ function Y.takeRefreshSupplies(character, count)
     end
 end
 
--- Refreshes as many jars as the supplies carried allow, the hungriest first, and takes the supplies. Returns how many.
-function Y.refreshWith(record, character)
-    local jars = Y.refreshable(record)
+-- The hungry ones: what Refresh Hungry feeds.
+function Y.hungryJars(record)
+    local jars = {}
+    for _, jar in ipairs(Y.refreshable(record)) do
+        if Y.jarState(jar) == "hungry" then table.insert(jars, jar) end
+    end
+    return jars
+end
+
+-- The jar a list row's Refresh feeds by its id (a list row's right click), or nil if it is gone, done or off.
+function Y.refreshableJar(record, id)
+    for _, jar in ipairs(Y.refreshable(record)) do
+        if jar.id == id then return jar end
+    end
+end
+
+-- Refreshes as many hungry jars as the supplies carried allow, the hungriest first, and takes the supplies; with id
+-- only that jar, hungry or not. Returns how many.
+function Y.refreshWith(record, character, id)
+    local jars = id and { Y.refreshableJar(record, id) } or Y.hungryJars(record)
     table.sort(jars, function(a, b) return a.work.age - a.fedAt > b.work.age - b.fedAt end)
     local count = Y.refreshesCarried(character, #jars)
     for i = 1, count do jars[i].fedAt = jars[i].work.age end

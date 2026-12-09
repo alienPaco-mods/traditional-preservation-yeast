@@ -1,5 +1,12 @@
 # Changelog: Traditional Preservation (Yeast)
 
+## 0.6.14
+- **Refresh one jar**: a right click on a Fermenting Culture in Shelf Info's list gives **Refresh** for that jar only,
+  hungry or not (greyed, saying why, without a use of flour in reach or 0.1 L of water carried), so a short bag of
+  flour goes to the jar you choose.
+- **Refresh Cultures is now Refresh Hungry (n)**: it feeds the hungry jars only, the hungriest first, so a second
+  press no longer spends flour on a jar fed just before. With none hungry it is greyed, pointing to the row's Refresh.
+
 ## 0.6.13
 - **The Fermenting Shelf hangs above a cask, a vessel or a crate** (user, session 93): its entity takes TP Core's
   `wallHungFits` in place of `needToBeAgainstWall`, and putting it down asks the same (`UI.wallHung`). It still needs

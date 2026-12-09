@@ -1,5 +1,5 @@
 -- Checks the Fermenting Shelf with stand-ins for the engine: the World drawing each jar in its look and jar, the
--- right-click menu (status, Info, Put rows, Refresh Cultures, Take Done, Take Everything Off) and its hand jobs
+-- right-click menu (status, Info, Put rows, Refresh Hungry, Take Done, Take Everything Off) and its hand jobs
 -- (TPYShelf), what Shelf Info lists, its drop square, and that a shelf holding anything stays put. Run from the mod
 -- folder: luajit tests/test_shelf.lua
 local H = dofile((os.getenv("TPCORE") or "../TraditionalPreservationCore") .. "/tests/harness.lua")
@@ -223,8 +223,8 @@ for _ = 1, 25 do
     H.fire("EveryTenMinutes")
 end
 context, menu = menuFor(empty)
-local refresh = named(menu, "Refresh Cultures (2)")
-check("hungry jars: Refresh Cultures (2), greyed without flour", refresh and refresh.isDisabled
+local refresh = named(menu, "Refresh Hungry (2)")
+check("hungry jars: Refresh Hungry (2), greyed without flour", refresh and refresh.isDisabled
     and refresh.toolTip.description:find("no flour", 1, true) ~= nil)
 ui.carried = { flour(1) }
 context, menu = menuFor(empty)
@@ -233,8 +233,8 @@ local bottle, litres = water(1)
 ui.carried = { flour(1), bottle }
 context, menu = menuFor(empty)
 refresh = named(menu, "Refresh")
-check("with both it's open, its help saying how many are hungry", not refresh.isDisabled
-    and refresh.toolTip.description:find("Hungry now: 2", 1, true) ~= nil)
+check("with both it's open, its help saying it feeds the hungry ones", not refresh.isDisabled
+    and refresh.toolTip.description:find("every hungry", 1, true) ~= nil)
 choose(refresh)
 runQueued()
 local states = {}
@@ -242,6 +242,23 @@ for _, jar in ipairs(Y.shelfNow(empty).jars) do table.insert(states, Y.jarState(
 check("one use of flour feeds the hungriest one; the other stays hungry", table.concat(states, ",") == "working,hungry"
     or table.concat(states, ",") == "hungry,working")
 check("the flour used up is gone, and a tenth of a litre of water", #ui.carried == 1 and ui.carried[1] == bottle and near(litres(), 0.9))
+
+-- A list row's Refresh feeds that jar only, whatever else is hungry.
+local working
+for _, jar in ipairs(Y.shelfNow(empty).jars) do if Y.jarState(jar) == "working" then working = jar end end
+local fedWas = working.fedAt
+H.setHours(H.hours + 1)
+H.fire("EveryTenMinutes")
+ui.carried = { flour(1), bottle }
+ShelfUI.refresh(playerObj, empty, working.id)
+check("one jar's refresh is one action, for that jar", #ui.queued == 1 and ui.queued[1].id == working.id)
+runQueued()
+states = {}
+for _, jar in ipairs(Y.shelfNow(empty).jars) do states[jar.id] = Y.jarState(jar) end
+working = Y.jarById(Y.shelfOf(empty), working.id)
+check("the jar chosen is fed, the hungry one left as it was", working.fedAt > fedWas and states[working.id] == "working"
+    and (function() for id, state in pairs(states) do if id ~= working.id and state ~= "hungry" then return false end end return true end)())
+check("one use of flour and a tenth of a litre", #ui.carried == 1 and near(litres(), 0.8))
 
 -- Shelf Info's rows and drop square.
 local shelfRecord, place = Y.shelfNow(empty)
@@ -277,6 +294,26 @@ check("the cells take cultures only, a cell a jar, saying why not the rest", #ju
     and judged.refused == "Only Fermenting and Fed Cultures go on the shelf.")
 local full = { jars = { 1, 2, 3, 4, 5 } }
 check("and refuses on a full shelf", #ShelfUI.dropJudge(full, { culture() }).take == 0)
+
+-- Refresh Hungry feeds the hungry jar only, not the one fed just now.
+local hungryJar, fedJar
+for _, jar in ipairs(Y.shelfNow(empty).jars) do
+    if Y.jarState(jar) == "hungry" then hungryJar = jar else fedJar = jar end
+end
+fedWas = fedJar.fedAt
+ui.carried = { flour(2), bottle }
+context, menu = menuFor(empty)
+refresh = named(menu, "Refresh Hungry (1)")
+check("one hungry: Refresh Hungry (1)", refresh and not refresh.isDisabled)
+choose(refresh)
+runQueued()
+check("the hungry jar is fed, the other left as it was", Y.jarState(Y.jarById(Y.shelfOf(empty), hungryJar.id)) == "working"
+    and Y.jarById(Y.shelfOf(empty), fedJar.id).fedAt == fedWas)
+check("one use of flour for it", #ui.carried == 2 and near(litres(), 0.7))
+context, menu = menuFor(empty)
+refresh = named(menu, "Refresh Hungry (0)")
+check("none hungry: Refresh Hungry (0), greyed, saying a row's right click feeds one early", refresh and refresh.isDisabled
+    and refresh.toolTip.description:find("right-click", 1, true) ~= nil)
 
 -- Taking off: a jar part way comes back as it was (its start and run kept), and the shelf can be picked up again.
 given = {}

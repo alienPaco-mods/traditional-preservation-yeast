@@ -1,5 +1,5 @@
 -- Traditional Preservation (Yeast) B42: the Fermenting Shelf's right-click menu (what it holds, Info, Put rows for the
--- cultures carried, Refresh Cultures, Take Done, Take Everything Off; TPYShelf does the hand jobs) and Shelf Info,
+-- cultures carried, Refresh Hungry, Take Done, Take Everything Off; TPYShelf does the hand jobs) and Shelf Info,
 -- its info window (TP Core's InfoWindow on the settled look: band, Station block, the jars as cells taking a drag, a
 -- row a jar in TP Core's scrolling list, a tab for Fermenting and one for Fed cultures when both are on it, the
 -- buttons). Also the look that keeps Active Culture by place
@@ -170,16 +170,16 @@ local function viewOf(station)
     return ShelfUI.view(record, place)
 end
 
--- Why Refresh Cultures can't be done now, or nil.
+-- Why Refresh Hungry can't be done now, or nil.
 function ShelfUI.refreshRefusal(view, playerObj)
-    if view.refreshable == 0 then return say("NothingToRefresh") end
-    local can, short = Y.refreshesCarried(playerObj, view.refreshable)
+    if view.hungry == 0 then return say("NothingToRefresh") end
+    local can, short = Y.refreshesCarried(playerObj, view.hungry)
     if can == 0 then return say("RefreshNeeds_" .. short, tostring(Y.REFRESH_FLOUR), UI.litres(Y.REFRESH_WATER_L * 1000)) end
     return nil
 end
 
 function ShelfUI.refreshHelp(view)
-    return say("RefreshHelp", tostring(Y.REFRESH_FLOUR), UI.litres(Y.REFRESH_WATER_L * 1000), tostring(view.hungry))
+    return say("RefreshHelp", tostring(Y.REFRESH_FLOUR), UI.litres(Y.REFRESH_WATER_L * 1000))
 end
 
 -- The jobs, queued: the cultures into the inventory first, then the walk, then the hand jobs (vanilla's order).
@@ -195,9 +195,10 @@ function ShelfUI.take(playerObj, station, ids)
     for _, id in ipairs(ids) do ISTimedActionQueue.add(TPYShelf:new(playerObj, station, "take", nil, id)) end
 end
 
-function ShelfUI.refresh(playerObj, station)
+-- id: one jar (a list row's right click), or nil for every one.
+function ShelfUI.refresh(playerObj, station, id)
     if not UI.walkTo(playerObj, station) then return end
-    ISTimedActionQueue.add(TPYShelf:new(playerObj, station, "refresh"))
+    ISTimedActionQueue.add(TPYShelf:new(playerObj, station, "refresh", nil, id))
 end
 
 -- The carried cultures the shelf takes, by type (Fermenting first, then Fed).
@@ -243,7 +244,7 @@ end
 
 -- Shelf Info on the settled look (all_info_mock): the band, the Station block with the working rate, the jars as
 -- cells with the barm lore beside them (cultures dragged onto them go on), a row a jar (when it goes hungry in amber
--- at its right), Refresh Cultures, Take Done and Take All, then notes.
+-- at its right), Refresh Hungry, Take Done and Take All, then notes.
 function ShelfWindow:render()
     ISCollapsableWindow.render(self)
     if self.isCollapsed or not self.shelfView then return end
@@ -260,13 +261,23 @@ function ShelfWindow:render()
         local id = view.allIds[index]
         if id and not row.item then
             -- Its hover: the jar as it would come off, the loot window's tooltip (TP Core's PieceList); its right
-            -- click: this jar only.
+            -- click: this jar only, Refresh (a Fermenting Culture still working or hungry) and Take Off.
             row.itemKey, row.popup = id, nil
             row.item = function()
                 local jar = Y.jarById(Y.shelfOf(station), id)
                 return jar and Y.jarOutput(jar, getGameTime():getWorldAgeHours(), view.place)
             end
             row.menu = function(context)
+                if Y.refreshableJar(Y.shelfOf(station), id) then
+                    local refresh = context:addOption(getText(MENU .. "RefreshJar"), playerObj, ShelfUI.refresh, station, id)
+                    refresh.iconTexture = getTexture(REFRESH_ICON)
+                    local can, short = Y.refreshesCarried(playerObj, 1)
+                    if can == 0 then
+                        UI.disable(refresh, say("RefreshNeeds_" .. short, tostring(Y.REFRESH_FLOUR), UI.litres(Y.REFRESH_WATER_L * 1000)))
+                    else
+                        UI.tooltip(refresh, say("RefreshJarHelp", tostring(Y.REFRESH_FLOUR), UI.litres(Y.REFRESH_WATER_L * 1000)))
+                    end
+                end
                 local option = context:addOption(getText("ContextMenu_TraditionalPreservationCore_ListTakeOff"), playerObj,
                     ShelfUI.take, station, { id })
                 option.iconTexture = row.icon
@@ -279,7 +290,7 @@ function ShelfWindow:render()
     local refusal = ShelfUI.refreshRefusal(view, playerObj)
     local done, all = view.doneIds, view.allIds
     y = self:buttonRow(y, {
-        { title = UI.say(MENU .. "Refresh", tostring(view.refreshable)), icon = REFRESH_ICON, enabled = refusal == nil,
+        { title = UI.say(MENU .. "Refresh", tostring(view.hungry)), icon = REFRESH_ICON, enabled = refusal == nil,
           tooltip = refusal or ShelfUI.refreshHelp(view), onClick = function() ShelfUI.refresh(playerObj, station) end },
         { title = UI.say(MENU .. "TakeDone", tostring(#done)), icon = DONE_ICON, enabled = #done > 0,
           tooltip = #done == 0 and view.waitText or nil, onClick = function() ShelfUI.take(playerObj, station, done) end },
@@ -328,7 +339,7 @@ local function addShelfMenu(context, playerObj, station)
     end
 
     if view.refreshable > 0 then
-        local refresh = menu:addOption(UI.say(MENU .. "Refresh", tostring(view.refreshable)), playerObj, ShelfUI.refresh, station)
+        local refresh = menu:addOption(UI.say(MENU .. "Refresh", tostring(view.hungry)), playerObj, ShelfUI.refresh, station)
         refresh.iconTexture = getTexture(REFRESH_ICON)
         local refusal = ShelfUI.refreshRefusal(view, playerObj)
         if refusal then UI.disable(refresh, refusal) else UI.tooltip(refresh, ShelfUI.refreshHelp(view)) end
