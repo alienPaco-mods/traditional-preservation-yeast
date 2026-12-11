@@ -1,5 +1,10 @@
 # Changelog: Traditional Preservation (Yeast)
 
+## 0.6.15
+- **Refresh takes its water from anything in reach**, as its flour (TP Core's `Uses.itemsWhere`): a bucket of water on the
+  floor beside the shelf counts, not only water carried (user, 2026-12-29). A bucket placed on the floor keeps its water on its
+  world item (B42), so the check reads both (TP Core's `Container.of`).
+
 ## 0.6.14
 - **Refresh one jar**: a right click on a Fermenting Culture in Shelf Info's list gives **Refresh** for that jar only,
   hungry or not (greyed, saying why, without a use of flour in reach or 0.1 L of water carried), so a short bag of

@@ -53,7 +53,7 @@
   "IGUI_TraditionalPreservationYeast_NoneDoneStopped": "None done yet, and none is working now (hungry, or too cold).",
   "IGUI_TraditionalPreservationYeast_NothingToRefresh": "No Fermenting Culture on the shelf is hungry. To feed one early, right-click it in the Fermenting Shelf window's list.",
   "IGUI_TraditionalPreservationYeast_RefreshNeeds_flour": "Each jar takes %1 use of flour and %2 of water: you have no flour in reach.",
-  "IGUI_TraditionalPreservationYeast_RefreshNeeds_water": "Each jar takes %1 use of flour and %2 of water: you carry no water.",
+  "IGUI_TraditionalPreservationYeast_RefreshNeeds_water": "Each jar takes %1 use of flour and %2 of water: you have no water in reach.",
   "IGUI_TraditionalPreservationYeast_RefreshHelp": "Feeds every hungry Fermenting Culture on the shelf: %1 use of flour and %2 of water a jar, the hungriest first if there isn't enough.",
   "IGUI_TraditionalPreservationYeast_RefreshJarHelp": "Feeds this Fermenting Culture only: %1 use of flour and %2 of water.",
   "IGUI_TraditionalPreservationYeast_PutHelp": "A Fermenting Culture wants refreshing about once a day at a good temperature. A Fed Culture rises in a day and needs nothing.",

@@ -309,23 +309,20 @@ function Y.nameStart(item)
     item:setCustomName(true)
 end
 
--- What a refresh takes, a jar: flour by the use from anything in reach (TP Core's Uses), water from what the character
--- carries holding nothing but Water.
+-- What a refresh takes, a jar: flour by the use and water from anything in reach (TP Core's Uses: carried, in bags, in
+-- the containers and on the floor round you; user, 2026-12-29: a bucket of water on the floor beside the flour wasn't
+-- seen), the water from containers holding nothing but Water.
 local FLOUR = "Base.Flour2"
 
+-- A bucket placed on the floor keeps its fluid on its world item (B42): Container.of looks at both.
 local function isWater(item)
-    local container = item:getFluidContainer()
+    local container = Container.of(item)
     return container ~= nil and Container.fluidIn(container) == "Water"
 end
 
 local function waterCarried(character)
-    local found = character:getInventory():getAllEvalRecurse(isWater)
-    local list, litres = {}, 0
-    for i = 0, found:size() - 1 do
-        local item = found:get(i)
-        table.insert(list, item)
-        litres = litres + item:getFluidContainer():getAmount()
-    end
+    local list, litres = Uses.itemsWhere(character, isWater), 0
+    for _, item in ipairs(list) do litres = litres + Container.of(item):getAmount() end
     return list, litres
 end
 
@@ -346,7 +343,7 @@ function Y.takeRefreshSupplies(character, count)
     local owed = count * Y.REFRESH_WATER_L
     for _, item in ipairs((waterCarried(character))) do
         if owed <= 0 then break end
-        local container = item:getFluidContainer()
+        local container = Container.of(item)
         local taken = math.min(container:getAmount(), owed)
         container:removeFluid(taken)
         owed = owed - taken

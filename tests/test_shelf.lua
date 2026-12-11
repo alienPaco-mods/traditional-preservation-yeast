@@ -243,6 +243,31 @@ check("one use of flour feeds the hungriest one; the other stays hungry", table.
     or table.concat(states, ",") == "hungry,working")
 check("the flour used up is gone, and a tenth of a litre of water", #ui.carried == 1 and ui.carried[1] == bottle and near(litres(), 0.9))
 
+-- Water in reach, not only carried (user, 2026-12-29: a bucket on the floor beside the flour): TP Core's Uses reach,
+-- the containers and floor round the player as a craft sees them.
+local floorBucket, floorLitres = water(5)
+-- Placed on the floor, a bucket's fluid is on its world item, not the item (B42).
+local placedFluid = floorBucket:getFluidContainer()
+floorBucket.getFluidContainer = function() return nil end
+floorBucket.getWorldItem = function() return { getFluidContainer = function() return placedFluid end } end
+local floor = { getAllEval = function(_, test) return list(test(floorBucket) and { floorBucket } or {}) end,
+    getItems = function() return list({ floorBucket }) end,
+    getAllTypeRecurse = function() return list({}) end, getAllType = function() return list({}) end }
+local carriedReach = { getAllEval = function(_, test)
+    local found = {}
+    for _, carried in ipairs(ui.carried) do if test(carried) then table.insert(found, carried) end end
+    return list(found)
+end, getAllType = function(_, fullType) return inventory:getAllTypeRecurse(fullType) end,
+    getItems = function() return list(ui.carried) end }
+local realContainers = ISInventoryPaneContextMenu.getContainers
+ISInventoryPaneContextMenu.getContainers = function() return list({ carriedReach, floor }) end
+playerObj.getPlayerNum = function() return 0 end
+ui.carried = { flour(1) }
+context, menu = menuFor(empty)
+check("a bucket of water on the floor in reach counts for the refresh", not named(menu, "Refresh").toolTip.description:find("no water", 1, true))
+ISInventoryPaneContextMenu.getContainers = realContainers
+playerObj.getPlayerNum = nil
+
 -- A list row's Refresh feeds that jar only, whatever else is hungry.
 local working
 for _, jar in ipairs(Y.shelfNow(empty).jars) do if Y.jarState(jar) == "working" then working = jar end end
