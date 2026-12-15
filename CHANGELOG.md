@@ -1,5 +1,9 @@
 # Changelog: Traditional Preservation (Yeast)
 
+## 0.6.16
+- **Yeast cakes on the cloth replay time away hour by hour** (TP Core's weather history, `history = true`; the keeper
+  ledger's `cakeKeep` kept too, `Y.KEEP_LEDGER_KEY`): dried or Spent in the order it happened.
+
 ## 0.6.15
 - **Refresh takes its water from anything in reach**, as its flour (TP Core's `Uses.itemsWhere`): a bucket of water on the
   floor beside the shelf counts, not only water carried (user, 2026-12-29). A bucket placed on the floor keeps its water on its

@@ -11,6 +11,7 @@ local ItemFluid = require "TraditionalPreservationCore/ItemFluid"
 local DryingCloth = require "TraditionalPreservationCore/DryingCloth"
 local FluidAgeing = require "TraditionalPreservationCore/FluidAgeing"
 local Frost = require "TraditionalPreservationCore/Frost"
+local Weather = require "TraditionalPreservationCore/Weather"
 local Tiles = require "TraditionalPreservationYeast/Tiles"
 
 Y.FERMENTING = "TraditionalPreservationYeast.FermentingYeastJar"
@@ -151,8 +152,9 @@ end
 -- hopped culture keeps twice as long; wet yeast cakes (5 and 8: the meal soaks up the culture's water) a little longer.
 Y.CULTURE_AGE_CURVE = { { -2, 0 }, { 4, 0.3 }, { 10, 0.55 }, { 15, 1 }, { 20, 1.67 }, { 30, 5 } }
 Y.CULTURE_DAYS = { [Y.ACTIVE] = { 3, 5 }, [Y.HOPPED] = { 7, 10 }, [Y.CAKES] = { 5, 8 } }
+Y.KEEP_LEDGER_KEY = "TraditionalPreservationYeastKeep"   -- save key: never rename it
 Y.CULTURE_KEEPER = PlaceKeeping.new({
-    process = "cultureKeep", curve = Y.CULTURE_AGE_CURVE, ledgerKey = "TraditionalPreservationYeastKeep",
+    process = "cultureKeep", curve = Y.CULTURE_AGE_CURVE, ledgerKey = Y.KEEP_LEDGER_KEY,
     modDataKey = "tpyKeep", days = Y.CULTURE_DAYS,
 })
 
@@ -206,6 +208,7 @@ Y.CAKE_ROOM = 10   -- a batch of cakes takes a fifth of the cloth's room
 local CAKE_SPENT_DAYS = Y.CULTURE_DAYS[Y.CAKES][2]
 Y.CAKE_AGE_CURVE = { { -2, 0 }, { 4, 0.3 }, { 10, 0.55 }, { 15, 1 }, { 20, 1.67 } }
 local CAKE_AGEING = Y.CULTURE_KEEPER.addAgeing("cakeKeep", Y.CAKE_AGE_CURVE)
+Weather.keepHistory(Y.KEEP_LEDGER_KEY, { CAKE_AGEING.process })
 
 -- A lot's cakes' age in days now (lot.data: age = when laid, keep = a FluidAgeing age on the keeper's ledger).
 function Y.cakeLotAge(lot)
@@ -218,6 +221,7 @@ Y.CAKES_ON_CLOTH = DryingCloth.register({
     hours = Y.CAKE_DRY_HOURS, curve = Y.CAKE_DRY_CURVE, killAbove = Y.CAKE_KILL_C, pattern = "media/textures/TPCell_YeastCakes.png",
     sprite = function(spot, state) return Tiles.PREFIX .. (Tiles.FIRST_CAKE + Tiles.CAKE_STATES[state] * CAKE_SPOTS + spot) end,
     layable = function(item) return Y.isSpent(item) and "IGUI_TraditionalPreservationYeast_CakesSpent" or nil end,
+    history = true,   -- a long stretch away replays hour by hour (their keeping's ledger too, below)
     lay = function(items, now, place)
         return { age = items[1]:getAge(), keep = FluidAgeing.newFluidAge(Y.CULTURE_KEEPER.ageing, Y.CULTURE_KEEPER.ledger(), now, place),
             frost = Y.freezes(items[1]) and Frost.newRecord(Y.FROST, now, place) or nil }
